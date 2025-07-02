@@ -21,6 +21,7 @@ import joblib
 import numpy as np
 
 from datetime import datetime, timezone
+from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 from sqlalchemy import create_engine
 from sqlalchemy.sql import text
 from flask_sqlalchemy import SQLAlchemy
@@ -53,16 +54,17 @@ app = Flask(__name__)
 
 # สร้าง Chrome options
 chrome_options = Options()
-chrome_options.add_argument("--headless")  # รันแบบไม่มี UI
-chrome_options.add_argument("--disable-gpu")  # ปิดการใช้ GPU (สำหรับ Linux)
-chrome_options.add_argument("--no-sandbox")  # ปิด sandbox (จำเป็นใน Docker)
-chrome_options.add_argument("--disable-dev-shm-usage")  # ลดการใช้ shared memory (แก้ไขปัญหาใน Docker)
-chrome_options.add_argument("--window-size=1920x1080")  # ตั้งขนาดหน้าต่าง
-chrome_options.add_argument("--log-level=3")  # ลดการแสดง log
-chrome_driver_path = os.path.join(os.getcwd(), "chromedriver", "chromedriver.exe")
-# chrome_service = Service(chrome_driver_path)
-chrome_service = Service('/usr/bin/chromedriver')
+chrome_options.add_argument("--headless")
+chrome_options.add_argument("--disable-gpu")
+chrome_options.add_argument("--no-sandbox")
+chrome_options.add_argument("--disable-dev-shm-usage")
+chrome_options.add_argument("--window-size=1920x1080")
+chrome_options.add_argument("--log-level=3")
+chrome_options.binary_location = r"C:\chrome-win64\chrome.exe"  # ✅ Browser
+chrome_driver_path = r"C:\chromedriver-win64\chromedriver.exe"  # ✅ Driver
+chrome_service = Service(chrome_driver_path)
 driver = webdriver.Chrome(service=chrome_service, options=chrome_options)
+
 
 # Filter products by name to match search term
 def filter_products_by_name(products, search_name):
